@@ -177,13 +177,13 @@ class TechnicalReasoningEngine:
             except Exception:
                 logger.exception("The LLM gave no answer, quoting the passages instead")
 
-        return TechnicalReasoningEngine._quote_passages(results), confidence
+        return TechnicalReasoningEngine._quote_passages(context.query, results), confidence
 
     @staticmethod
-    def _quote_passages(results: List[SearchResult]) -> str:
+    def _quote_passages(question: str, results: List[SearchResult]) -> str:
         """
-        Show the strong matches word for word, with their file names. If there are none,
-        show only the closest passage, with a warning.
+        Show the strong matches word for word, with their file names. If none of them seems to
+        answer the question, show only the closest passage, with a warning.
         """
         if not results:
             return (
@@ -191,7 +191,10 @@ class TechnicalReasoningEngine:
                 "Try other words, or upload a document about it."
             )
 
-        strong = [r for r in results if KnowledgeService.is_strong_match(r.similarity_score)]
+        strong = []
+        if KnowledgeService.has_answer(question, results):
+            strong = [r for r in results if KnowledgeService.is_strong_match(r.similarity_score)]
+
         if strong:
             parts = ["## From your notes"]
         else:

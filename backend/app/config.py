@@ -35,8 +35,9 @@ class Settings(BaseSettings):
     EMBEDDING_DIMENSION: int = 384
 
     # Search: how similar a passage must be to the question, from 0 to 1.
-    # Both values were chosen with evaluation/score_search.py.
+    # These values were chosen with evaluation/score_search.py.
     SEARCH_STRONG_SIMILARITY: float = 0.35  # enough to count as an answer
+    SEARCH_SURE_SIMILARITY: float = 0.5  # enough to count even without a shared word
     SEARCH_MIN_SIMILARITY: float = 0.2  # enough to be shown with a warning if nothing is strong
 
     # Security & JWT

@@ -10,12 +10,15 @@ Run it from the backend folder:
     python evaluation/score_search.py                       # the score
     python evaluation/score_search.py --misses              # also list what went wrong
     python evaluation/score_search.py --code ../old/backend # score another version
+    python evaluation/score_search.py --questions evaluation/new_questions.csv
 
 How to read questions.csv:
 - file and answer say where the answer is. A result counts only if it comes from that
   file and contains that text. Questions without a file have no answer in the notes.
 - half: settings such as the cut-off may be chosen by looking at the "tune" half only.
   The "check" half then shows how the search does on questions it was not adjusted to.
+
+new_questions.csv has 62 more questions. They played no part in choosing the settings.
 """
 
 import argparse
@@ -37,8 +40,8 @@ def squeeze(text: str) -> str:
     return " ".join(text.lower().split())
 
 
-def load_questions() -> list:
-    with open(HERE / "questions.csv", encoding="utf-8", newline="") as handle:
+def load_questions(path: Path) -> list:
+    with open(path, encoding="utf-8", newline="") as handle:
         questions = list(csv.DictReader(handle))
     for row in questions:
         if row["half"] not in HALVES:
@@ -55,9 +58,6 @@ def score(questions: list) -> None:
     from app.services.knowledge_service import KnowledgeService
     from app.services.rag_ingestion import PDFExtractor, RAGIngestionService
     from app.services.technical_reasoning import TechnicalReasoningEngine
-
-    # Versions without weak matches present every result as an answer.
-    is_strong = getattr(KnowledgeService, "is_strong_match", lambda similarity: True)
 
     init_db()
     db = SessionLocal()
@@ -101,7 +101,8 @@ def score(questions: list) -> None:
             and squeeze(row["answer"]) in reply
         )
         row["words"] = len(reply.split())
-        row["as_answer"] = bool(results) and is_strong(results[0].similarity_score)
+        # Versions without this warning present every result as an answer.
+        row["as_answer"] = bool(results) and "no clear match in your notes" not in reply
         row["with_warning"] = bool(results) and not row["as_answer"]
         row["found"] = ", ".join(
             f"{result.file_name} {result.similarity_score:.2f}" for result in results
@@ -111,6 +112,8 @@ def score(questions: list) -> None:
 
 def print_table(questions: list) -> None:
     def cell(rows: list, key: str) -> str:
+        if not rows:
+            return "-"
         total = sum(row[key] for row in rows)
         return f"{total / len(rows):.0f}" if key == "words" else f"{total} of {len(rows)}"
 
@@ -151,9 +154,12 @@ def main() -> None:
     parser = argparse.ArgumentParser(description="Score the search with the test questions.")
     parser.add_argument("--misses", action="store_true", help="list the questions that went wrong")
     parser.add_argument("--code", type=Path, default=HERE.parent, help="backend folder to score")
+    parser.add_argument(
+        "--questions", type=Path, default=HERE / "questions.csv", help="file with the questions"
+    )
     args = parser.parse_args()
 
-    questions = load_questions()
+    questions = load_questions(args.questions)
     with tempfile.TemporaryDirectory(ignore_cleanup_errors=True) as folder:
         # These settings have to be in place before the app is imported.
         os.environ["DATABASE_URL"] = f"sqlite:///{Path(folder, 'score.db').as_posix()}"

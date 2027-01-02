@@ -18,13 +18,14 @@ from app.services.rag_ingestion import (
     RAGIngestionService,
     RecursiveCharacterSplitter,
 )
+from app.services.shared_words import share_a_word
 from app.services.technical_reasoning import TechnicalReasoningEngine
 
 QUESTION = "How often do I look after my bike?"
 
 # The text of each note and how similar it is to the question
 NOTES = {
-    "cycling.md": ("Oil the chain every 200 kilometres.", 0.45),
+    "cycling.md": ("Oil your bike every 200 kilometres.", 0.45),
     "python.md": ("Create one environment per project.", 0.25),
     "git.md": ("Put unfinished work aside with stash.", 0.22),
     "bread.md": ("Feed the starter once a day.", 0.1),
@@ -197,7 +198,7 @@ class TestReplies:
         assert reply == (
             "## From your notes\n\n"
             "**cycling.md** (similarity 0.45)\n\n"
-            "> Oil the chain every 200 kilometres."
+            "> Oil your bike every 200 kilometres."
         )
         assert confidence == 0.45
 
@@ -212,6 +213,20 @@ class TestReplies:
             "> Create one environment per project."
         )
         assert confidence == 0.25
+
+    @pytest.mark.parametrize("similarity, heading", [
+        (0.45, "## No clear match in your notes"),
+        (0.55, "## From your notes"),
+    ])
+    def test_without_a_shared_word_a_passage_must_be_very_similar(
+        self, db, user, monkeypatch, similarity, heading
+    ):
+        monkeypatch.setitem(NOTES, "tyres.md", ("Check the tyre pressure.", similarity))
+        upload(db, user, "tyres.md")
+        reply, _ = ask(db, user)
+
+        assert reply.startswith(heading)
+        assert reply.endswith("> Check the tyre pressure.")
 
     def test_reply_says_so_if_nothing_matches(self, db, user):
         upload(db, user, "bread.md")
@@ -258,6 +273,30 @@ class TestReplies:
         assert saved.retrieved_knowledge_ids == [db.query(KnowledgeChunk).one().id]
 
 
+class TestSharedWords:
+    """Telling a passage about the question from one that is only similar."""
+
+    @pytest.mark.parametrize("question, passage", [
+        ("Where are the packages?", "One package per project."),
+        ("How do I store a key?", "Keys are stored in a safe."),
+        ("Is it shared?", "All calls share the list."),
+        ("How many queries are there?", "A query reads the table."),
+        ("What does 403 mean?", "403 stands for no permission."),
+        ("Why LOWER(email)?", "`lower(email)` switches the index off."),
+    ])
+    def test_same_word_in_another_form(self, question, passage):
+        assert share_a_word(question, passage)
+
+    @pytest.mark.parametrize("question, passage", [
+        ("How long do I boil an egg?", "It should rest as long as you do."),
+        ("What time does the library close?", "We meet at that time."),
+        ("What is a class?", "Clean glass is clear."),
+        ("?", "Any text."),
+    ])
+    def test_words_without_a_topic_do_not_count(self, question, passage):
+        assert not share_a_word(question, passage)
+
+
 class TestLLMAnswers:
     """Answers written by a language model, which the user has to switch on."""
 
@@ -285,4 +324,4 @@ class TestLLMAnswers:
         ):
             reply, _ = ask(db, user)
 
-        assert "> Oil the chain every 200 kilometres." in reply
+        assert "> Oil your bike every 200 kilometres." in reply

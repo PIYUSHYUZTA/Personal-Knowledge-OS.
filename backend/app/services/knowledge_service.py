@@ -15,6 +15,7 @@ from app.config import settings
 from app.models import KnowledgeChunk, KnowledgeEmbedding, KnowledgeSource, User, GraphEntity as GraphEntityORM
 from app.schemas import SearchResult
 from app.services.embedding_service import EmbeddingService
+from app.services.shared_words import share_a_word
 
 logger = logging.getLogger(__name__)
 
@@ -114,6 +115,23 @@ class KnowledgeService:
     def is_strong_match(similarity: float) -> bool:
         """Whether a passage is similar enough to count as an answer."""
         return similarity >= settings.SEARCH_STRONG_SIMILARITY
+
+    @staticmethod
+    def has_answer(question: str, results: List[SearchResult]) -> bool:
+        """
+        Whether the passages seem to answer the question or only come close to it.
+
+        One of them has to be strong and share a word with the question. Without a shared
+        word it has to be very similar.
+        """
+        return any(
+            result.similarity_score >= settings.SEARCH_SURE_SIMILARITY
+            or (
+                KnowledgeService.is_strong_match(result.similarity_score)
+                and share_a_word(question, result.chunk_text)
+            )
+            for result in results
+        )
 
     @staticmethod
     def semantic_search(

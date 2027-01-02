@@ -40,24 +40,27 @@ The repository includes a small test: 84 questions about 16 sample notes. The no
 
 | | First version | Now |
 | --- | --- | --- |
-| The reply quotes the answer | 28 of 64 | **55 of 64** |
+| The reply quotes the answer | 28 of 64 | **54 of 64** |
 | The right passage comes first | 32 of 64 | **48 of 64** |
-| There is no answer, but a passage is shown as one | **2 of 20** | 6 of 20 |
+| There is no answer, but a passage is shown as one | 2 of 20 | 2 of 20 |
 
-Two changes made the difference:
+Three changes made the difference:
 
 - **Single sentences count.** The first version compared the question with whole passages, where one fitting sentence gets lost among the others. Now it is compared with every sentence as well.
 - **Weak matches come with a warning.** The first version hid everything below a similarity of 0.3. Now a passage counts as an answer from 0.35, and if there is none, the closest one from 0.2 is shown with a warning.
+- **Similar isn't enough.** Below a similarity of 0.5, a passage counts as an answer only if it shares a word with the question. Without this rule, "How long do I boil an egg?" got a passage about baking bread, and 6 of the 20 questions without an answer got one.
 
 The settings were chosen with about half of the questions. On the others, the reply quotes the answer to 23 of 30 questions instead of 10.
 
-The weak spot is the last row of the table: the search finds notes about the same topic, but it can't tell whether they really answer the question.
+The weak spot is still the last row of the table: the search finds notes about the same topic, but it can't always tell whether they really answer the question. On 62 new questions that played no part in choosing the settings, the reply quotes the answer to 30 of 32, but 7 of the 30 questions without an answer get a passage. Without the rule about shared words it would be 12.
 
 After the quick start, you can run the test yourself from the `backend` folder. It takes less than a minute:
 
 ```bash
 venv/bin/python evaluation/score_search.py --misses
 ```
+
+For the new questions, add `--questions evaluation/new_questions.csv`.
 
 On Windows, start the command with `venv\Scripts\python` instead.
 
@@ -148,7 +151,7 @@ Open <http://localhost:5173> and click **Initialize biometric override**. It's a
 2. **Cut:** the text becomes passages of up to 512 characters. Paragraphs stay whole where possible.
 3. **Understand:** a small language model turns each passage, and each sentence in it, into 384 numbers that stand for its meaning. It runs on your computer.
 4. **Compare:** your question goes through the same model, and the app compares its numbers with those of all your passages and sentences.
-5. **Answer:** you get up to three passages with a similarity of at least 0.35, with the names of their files. If there are none, the closest passage from 0.2 is shown with a warning.
+5. **Answer:** you get up to three passages with a similarity of at least 0.35, with the names of their files. At least one of them has to share a word with the question or reach 0.5. Otherwise the closest passage from 0.2 is shown with a warning.
 
 | Folder | What is in it |
 | --- | --- |

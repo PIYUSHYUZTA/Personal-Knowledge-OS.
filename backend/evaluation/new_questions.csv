@@ -1,0 +1,63 @@
+half,question,file,answer
+check,My tyres feel soft. How often should I look at them?,cycling.md,tyre pressure once a week
+check,My brakes make a terrible noise. Are they broken?,cycling.md,often just dirt on the rim
+check,Why should I not use the average to fill gaps?,data-cleaning.md,pull the mean far away
+check,What do I do if nearly the whole column is blank?,data-cleaning.md,drop the column
+check,Which structure treats jobs in the order they come in?,data-structures.md,like people waiting for a bus
+check,What happens when a function calls itself forever?,data-structures.md,makes it overflow
+check,How do I link rows of two tables?,databases.pdf,points to the primary key
+check,Why would someone store the same data twice on purpose?,databases.pdf,reporting database may keep copies
+check,How do I move money between accounts safely?,databases.pdf,bank transfer
+check,Which setting for parallel work is the safest?,databases.pdf,one after the other
+check,How do I change my last commit when I have not shared it?,git.md,reset --soft
+check,How do I get a clean history without side branches?,git.md,one straight line
+check,What if my learning rate is tiny?,gradient-descent.md,training takes forever
+check,Which number combines the two quality scores?,metrics.md,harmonic mean
+check,Why does the web page say I am not allowed in?,networks.md,no permission
+check,Is the padlock in the browser enough to trust a site?,networks.md,server really belongs to the domain
+check,Which protocol repeats data that got lost?,networks.md,sends lost ones again
+check,How do I stop a network from leaning on a few neurons?,neural-networks.md,cannot rely on any single one
+check,How does a computer see a cat in any corner of a photo?,neural-networks.md,no matter where it sits
+check,Why does switching between programs cost time?,operating-systems.pdf,No useful work happens
+check,Can one file be known under two names?,operating-systems.pdf,hard links
+check,What do all threads of a program have in common?,operating-systems.pdf,share memory
+check,How can I tell early that the model learns by heart?,overfitting.md,low training error together
+check,Which database do we use from now on?,project-meeting.md,SQLite to PostgreSQL
+check,In which room do we sit?,project-meeting.md,room 12
+check,Why should two projects not share their packages?,python.md,never clash
+check,Is the file closed when my program fails?,python.md,even if an error occurs
+check,What is the difference between is and two equal signs?,python.md,same object
+check,Why is a single tree not enough?,random-forest.md,every bit of noise
+check,How do I get the top ten without sorting everything?,sorting-and-searching.md,use a heap
+check,How hot must the oven be?,sourdough.md,250 degrees
+check,How much salt goes into the bread?,sourdough.md,add 2%
+check,What is a support vector machine?,,
+check,How does principal component analysis work?,,
+check,What is a confusion matrix?,,
+check,How do I tune hyperparameters with grid search?,,
+check,What is an autoencoder?,,
+check,How do I merge two data frames?,,
+check,What is a linked list?,,
+check,How does a trie store words?,,
+check,How do I write a stored procedure?,,
+check,What is a trigger in a database?,,
+check,How do I sign my commits?,,
+check,What is a submodule?,,
+check,How does IPv6 differ from IPv4?,,
+check,What is a firewall?,,
+check,How does WebSocket keep a connection open?,,
+check,How do I install a package with pip?,,
+check,What does a decorator do?,,
+check,How do I catch an exception?,,
+check,What is a system call?,,
+check,How does the kernel handle interrupts?,,
+check,How do I clean a leather sofa?,,
+check,How long does a flight to Tokyo take?,,
+check,What do I feed a hamster?,,
+check,How do I fix a leaking tap?,,
+check,When is the next bus to the station?,,
+check,How do I iron a shirt?,,
+check,Which vaccine do I need for Brazil?,,
+check,How much water does a cactus need?,,
+check,How do I remove red wine from a carpet?,,
+check,What is a good present for my father?,,
